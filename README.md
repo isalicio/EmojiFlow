@@ -12,7 +12,7 @@ A free, open-source Chrome extension that transforms text shortcuts into emojis.
 
 **Website:** [emojiflow.wod.workers.dev](https://emojiflow.wod.workers.dev) · [Download v1.1.3](https://emojiflow.wod.workers.dev/assets/EmojiFlow-1.1.3.zip)
 
-> Use version 1.1.3 or later. Older ZIPs and screenshots retained for historical reference contain the retired icon and should not be used for new installs or public store listings.
+> Use version 1.1.3 or later. Older ZIPs and screenshots with the retired icon have been removed from the current source tree. Use only the current download.
 
 ## Install from source
 1. Download or clone this project and extract it if necessary.
