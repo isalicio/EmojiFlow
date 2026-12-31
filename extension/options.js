@@ -1,6 +1,28 @@
 (async()=>{
   const E=EmojiFlow, L=EFLocale, t=L.t, $=id=>document.getElementById(id);
-  let state=E.config((await chrome.storage.local.get("emojiFlow")).emojiFlow);
+  const initial=await chrome.storage.local.get(["emojiFlow","emojiFlowDisabledSites"]);
+  let state=E.config(initial.emojiFlow), sites=E.siteList(initial.emojiFlowDisabledSites);
+  async function changeSite(site,blocked){
+    try{const r=await chrome.runtime.sendMessage({type:"emojiFlowSite",site,blocked});if(!r||r.error)throw Error();sites=E.siteList(r.sites);renderSites();$("status").textContent=t("saved");return true;}
+    catch{$("status").textContent=t("saveError");return false;}
+  }
+  function renderSites(){
+    $("site-empty").hidden=sites.length>0;
+    $("site-list").replaceChildren();
+    for(const site of sites){
+      const row=document.createElement("div");row.className="site-row";
+      const label=document.createElement("span");label.textContent=site;
+      const button=document.createElement("button");button.className="secondary";button.textContent=t("siteEnable");
+      button.onclick=()=>changeSite(site,false);row.append(label,button);$("site-list").append(row);
+    }
+  }
+  chrome.storage.onChanged.addListener((changes,area)=>{if(area==="local"&&changes.emojiFlowDisabledSites){sites=E.siteList(changes.emojiFlowDisabledSites.newValue);renderSites();}});
+  $("site-form").onsubmit=async e=>{
+    e.preventDefault();const raw=$("site-input").value.trim();
+    const site=E.siteKey(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)?raw:"https://"+raw);
+    if(!site||/\s/.test(raw)){ $("status").textContent=t("siteInvalid");return;}
+    if(await changeSite(site,true))$("site-input").value="";
+  };
   state=structuredClone(state); L.use(state.language);
   const language=$("language");
   function languageOptions(){language.replaceChildren(new Option(t("auto"),"auto"), ...Object.entries(L.languages).map(([code,name])=>new Option(name,code)));language.value=state.language;}
@@ -23,7 +45,7 @@
   function validEmoji(v){return v.length<=32 && /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u.test(v) && !/[a-z\s]/i.test(v);}
   function render(){
     $("enabled").checked=state.enabled;$("autocomplete").checked=state.autocomplete;
-    groups();updateCount();const q=$("search").value.trim().toLowerCase().replace(/^:|:$/g,"");const g=$("group").value,f=$("filter").value;
+    groups();updateCount();renderSites();const q=$("search").value.trim().toLowerCase().replace(/^:|:$/g,"");const g=$("group").value,f=$("filter").value;
     const matches=state.shortcuts.filter(s=>(!q||[s.alias,s.emoji,L.name(s),s.name].some(v=>v.toLowerCase().includes(q)))&&(!g||s.group===g)&&(!f||s.enabled===(f==="enabled")));
     $("empty").hidden=!!matches.length;$("rows").replaceChildren();
     for(const s of matches){
@@ -53,7 +75,7 @@
     state.shortcuts.unshift({id:crypto.randomUUID(),alias,emoji,name,group:"Personalizados",enabled:true});
     $("search").value="";$("group").value="";$("filter").value="";$("dialog").close();save();render();
   };
-  $("reset").onclick=()=>{if(confirm(t("resetConfirm"))){state={...structuredClone(E.base),language:state.language};save();render();demoUpdate();}};
+  $("reset").onclick=async()=>{if(confirm(t("resetConfirm"))){try{const r=await chrome.runtime.sendMessage({type:"emojiFlowSite",reset:true});if(!r||r.error)throw Error();sites=[];}catch{$("status").textContent=t("saveError");return;}state={...structuredClone(E.base),language:state.language};save();render();demoUpdate();}};
   // Extension pages cannot receive content scripts, so provide a local demo.
   const input=$("demo"),ghost=$("demo-ghost"),hint=$("demo-hint");let suggestion=null,index=0,dismissed=false;
   function replace(typed,emoji){const end=input.selectionEnd;input.setRangeText(emoji,end-typed.length,end,"end");suggestion=null;demoUpdate();}
