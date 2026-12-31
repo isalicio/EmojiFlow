@@ -1,0 +1,16 @@
+const assert=require("node:assert/strict");require("../extension/defaults.js");
+const E=EmojiFlow;
+assert.equal(E.siteKey("https://Discord.com:443/channels/1"),"discord.com");
+assert.equal(E.siteKey("http://discord.com:80"),"discord.com");
+assert.equal(E.siteKey("chrome://extensions"),null);
+assert.equal(E.siteKey("https://[::1]:8000"),"[::1]");
+assert.equal(E.siteKey("https://discord.com."),"discord.com");
+assert.deepEqual(E.siteList(["discord.com","discord.com","https://bad.com","a/b",null]),["discord.com"]);
+let sites=E.setSite([],"discord.com",true);
+assert.equal(E.siteBlocked(sites,["https://discord.com/channels/1"]),true);
+assert.equal(E.siteBlocked(sites,["https://discord.com.evil.example"]),false);
+assert.equal(E.siteBlocked(sites,["https://sub.discord.com"]),false);
+assert.equal(E.siteBlocked(sites,["https://iframe.example","https://discord.com"]),true);
+assert.deepEqual(E.setSite(sites,"discord.com",true),sites);
+assert.deepEqual(E.setSite(sites,"discord.com",false),[]);
+console.log("PASS: site exclusions and cross-origin frames");
