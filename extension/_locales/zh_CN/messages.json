@@ -1,0 +1,8 @@
+{
+  "extensionName": {
+    "message": "EmojiFlow"
+  },
+  "extensionDescription": {
+    "message": "将自定义文本快捷词转换为表情，支持自动补全。免费、开源、本地运行。"
+  }
+}

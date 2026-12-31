@@ -1,0 +1,15 @@
+EMOJIFLOW — instalación en Chrome (Windows, macOS, Linux)
+1. Descomprime el ZIP en una carpeta permanente.
+2. En Chrome escribe chrome://extensions en la barra de direcciones.
+3. Activa «Modo de desarrollador» (arriba a la derecha).
+4. Pulsa «Cargar descomprimida» y selecciona la carpeta EmojiFlow (la que contiene manifest.json).
+5. Recarga las pestañas que ya estaban abiertas. Fija EmojiFlow desde el icono del puzle si quieres.
+
+USO
+• Escribe :crying: y se convierte en 😭.
+• Escribe :cr y aparece una sugerencia. Tab la acepta, Esc la descarta y las flechas arriba/abajo recorren las coincidencias.
+• Abre la extensión y pulsa «Configurar mis atajos» para editar, crear, eliminar y activar o desactivar.
+• Para añadir un emoji en Windows, puedes usar Win + punto.
+• Los ajustes se guardan en este navegador. No hay servidor, llamadas de red ni recopilación de texto.
+• Chrome solicita acceso a las webs porque la extensión debe detectar las teclas en campos de texto. No trabaja en páginas internas de Chrome, en la Chrome Web Store, contraseñas ni determinados editores especiales. Algunos editores enriquecidos pueden interferir.
+• No borres la carpeta descomprimida mientras uses la extensión.
