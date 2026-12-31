@@ -2,8 +2,26 @@
   "use strict";
   const {config,lookup,base} = EmojiFlow;
   let settings=config(), current=null, host=null, ghost=null, pill=null, mirror=null, composing=false, busy=false, frame=0, dismissed=null;
-  chrome.storage.local.get("emojiFlow").then(r=>{settings=config(r.emojiFlow); refresh();}).catch(()=>{});
-  chrome.storage.onChanged.addListener((c,area)=>{if(area==="local"&&c.emojiFlow){settings=config(c.emojiFlow.newValue);dismissed=null;refresh();}});
+  let ready=false, blocked=true, sites=[], revision=0;
+  // Chrome exposes ancestor origins even for cross-origin frames.
+  const pageUrls=[location.href,...Array.from(location.ancestorOrigins||[])];
+  function updateSite(){blocked=EmojiFlow.siteBlocked(sites,pageUrls);dismissed=null;if(blocked)hide();else refresh();}
+  function start(){
+    const initial=revision;
+    chrome.storage.local.get(["emojiFlow","emojiFlowDisabledSites"]).then(r=>{
+      if(initial!==revision){start();return;}
+      settings=config(r.emojiFlow);sites=EmojiFlow.siteList(r.emojiFlowDisabledSites);ready=true;updateSite();
+    }).catch(()=>{});
+  }
+  chrome.storage.onChanged.addListener((c,area)=>{
+    if(area!=="local")return;
+    if(!c.emojiFlow&&!c.emojiFlowDisabledSites)return;
+    revision++;
+    if(c.emojiFlow)settings=config(c.emojiFlow.newValue);
+    if(c.emojiFlowDisabledSites)sites=EmojiFlow.siteList(c.emojiFlowDisabledSites.newValue);
+    updateSite();
+  });
+  start();
   function target(event) {
     const source=event?.composedPath?.()[0] || deepActive();
     if (!(source instanceof HTMLElement)) return null;
@@ -90,7 +108,7 @@
     mirror=document.createElement("div");mirror.className="mirror";
     root.append(css,ghost,pill,mirror);document.documentElement.append(host);
   }
-  function hide(){current=null;if(ghost)ghost.style.display="none";if(pill)pill.style.display="none";}
+  function hide(){current=null;if(ghost)ghost.style.display="none";if(pill)pill.style.display="none";if(mirror)mirror.replaceChildren();}
   function plainCaret(el,s){
     const c=getComputedStyle(el),b=el.getBoundingClientRect();
     const props=["fontFamily","fontSize","fontWeight","fontStyle","fontVariant","fontStretch","fontFeatureSettings","fontKerning","letterSpacing","wordSpacing","lineHeight","textIndent","textAlign","textTransform","direction","tabSize","paddingTop","paddingRight","paddingBottom","paddingLeft","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderStyle"];
@@ -134,7 +152,7 @@
     pill.style.left=x+"px";pill.style.top=y+"px";
   }
   function refresh(e, allowReplace=false){
-    if(busy||composing||!settings.enabled){hide();return;}
+    if(!ready||blocked||busy||composing||!settings.enabled){hide();return;}
     const el=target(e),s=snapshot(el);
     if(!s){hide();return;}
     const result=lookup(settings,s.before);
@@ -149,7 +167,7 @@
   document.addEventListener("compositionstart",()=>{composing=true;hide();},true);
   document.addEventListener("compositionend",e=>{composing=false;refresh(e,true);},true);
   document.addEventListener("keydown",e=>{
-    if(!current||composing||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
+    if(!ready||blocked||!settings.enabled||!current||composing||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
     const s=snapshot(target(e));if(!s||s.el!==current.el||!s.before.endsWith(current.typed)){hide();return;}
     if(e.key==="Escape"){dismissed={el:s.el,typed:current.typed};hide();e.preventDefault();e.stopPropagation();return;}
     if(e.key==="Tab"){
