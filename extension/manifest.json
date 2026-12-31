@@ -1,10 +1,12 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extensionName__",
-  "version": "1.1.1",
+  "version": "1.1.3",
   "description": "__MSG_extensionDescription__",
   "permissions": [
-    "storage"
+    "storage",
+    "contextMenus",
+    "activeTab"
   ],
   "action": {
     "default_popup": "popup.html",
@@ -41,5 +43,8 @@
     }
   ],
   "default_locale": "en",
-  "homepage_url": "https://emojiflow.wod.workers.dev"
+  "homepage_url": "https://emojiflow.wod.workers.dev",
+  "background": {
+    "service_worker": "background.js"
+  }
 }
