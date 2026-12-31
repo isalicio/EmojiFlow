@@ -1,4 +1,4 @@
-# Chrome Web Store — EmojiFlow 1.1.0
+# Chrome Web Store — EmojiFlow 1.1.1
 
 ## English listing
 **Name:** EmojiFlow
@@ -41,9 +41,9 @@ EmojiFlow es gratis y de código abierto bajo licencia MIT. Funciona localmente 
 Compatible con campos de texto estándar y muchos editores de texto enriquecido en webs HTTP y HTTPS. No admite páginas internas de Chrome, campos de contraseña ni determinados editores complejos.
 
 ## Links and assets
-- Website: https://emojiflow.isxlicio.chatgpt.site/
-- Privacy policy: https://emojiflow.isxlicio.chatgpt.site/privacy.html
-- Source: https://emojiflow.isxlicio.chatgpt.site/assets/EmojiFlow-1.1.0.zip
+- Website: https://emojiflow.wod.workers.dev/
+- Privacy policy: https://emojiflow.wod.workers.dev/privacy.html
+- Source: https://emojiflow.wod.workers.dev/assets/EmojiFlow-1.1.1.zip
 - Category: Productivity (or the closest available productivity/tools category).
 - Pricing: Free.
 - Store icon: icon-128.png (128×128).
@@ -64,7 +64,7 @@ Compatible con campos de texto estándar y muchos editores de texto enriquecido 
 
 ## Publish checklist
 1. The eligible publisher registers at https://chrome.google.com/webstore/devconsole/ and accepts the developer agreement and pays the one-time registration fee themselves if required.
-2. Upload EmojiFlow-Chrome-Web-Store-1.1.0.zip, with manifest.json at the archive root.
+2. Upload EmojiFlow-Chrome-Web-Store-1.1.1.zip, with manifest.json at the archive root.
 3. Populate listing details, English and Spanish translations, icon and at least one final screenshot.
 4. Add website, privacy policy and a monitored support email; complete privacy practices and any account verification required.
 5. Confirm the publisher identity and any distribution disclosures, then submit for review.

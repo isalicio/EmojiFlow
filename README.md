@@ -8,6 +8,8 @@ A free, open-source Chrome extension that transforms text shortcuts into emojis.
 - Local settings with no accounts, analytics, remote code or text transmission.
 - Manifest V3, dependency-free JavaScript.
 
+**Website:** [emojiflow.wod.workers.dev](https://emojiflow.wod.workers.dev) · [Download v1.1.1](https://emojiflow.wod.workers.dev/assets/EmojiFlow-1.1.1.zip)
+
 ## Install from source
 1. Download or clone this project and extract it if necessary.
 2. Open `chrome://extensions` in Chrome and enable Developer mode.
@@ -19,8 +21,11 @@ The extension supports standard editable text inputs, textareas and many content
 ## Development
 The source is in `extension/`. No build step is required. Edit the source and click Reload on the Chrome extensions page. Run `node tests/lookup.test.cjs` to test matching and locales.
 
+## Website
+The site is in `website/`. It is hosted on Cloudflare Workers Static Assets. The build is plain HTML, CSS and JavaScript. The entrypoint is `worker.js` with the `ASSETS` binding to `website/`. Static asset response headers are defined in `website/_headers`. The distributable ZIP is in `website/assets/`.
+
 ## Privacy
-See [Privacy policy](https://emojiflow.isxlicio.chatgpt.site/privacy.html). Settings remain in the browser's local extension storage. Typed text is processed transiently in the page to detect shortcuts and is not stored or transmitted.
+See [Privacy policy](https://emojiflow.wod.workers.dev/privacy.html). Settings remain in the browser's local extension storage. Typed text is processed transiently in the page to detect shortcuts and is not stored or transmitted.
 
 ## License
 MIT — see LICENSE.
