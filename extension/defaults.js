@@ -38,5 +38,23 @@
     if (!matches.length) return null;
     return {kind:"partial",typed:partial[1],items:matches};
   }
-  globalThis.EmojiFlow = {defaults,base,normalize,validAlias,config,lookup};
+  // Store only normalized hostnames, never complete URLs or browsing history.
+  function siteKey(url) {
+    try {const u=new URL(url);return /^https?:$/.test(u.protocol)?u.hostname.toLowerCase().replace(/\.$/,"")||null:null;} catch {return null;}
+  }
+  function siteList(raw) {
+    return Array.isArray(raw)?[...new Set(raw.filter(x=>typeof x==="string"&&x===siteKey("https://"+x)))].sort():[];
+  }
+  function siteBlocked(raw, urls) {
+    const sites=siteList(raw);
+    return urls.some(url=>sites.includes(siteKey(url)));
+  }
+  function setSite(raw,site,blocked) {
+    const sites=new Set(siteList(raw));
+    if(site && site===siteKey("https://"+site)) {
+      if(blocked)sites.add(site);else sites.delete(site);
+    }
+    return [...sites].sort();
+  }
+  globalThis.EmojiFlow = {defaults,base,normalize,validAlias,config,lookup,siteKey,siteList,siteBlocked,setSite};
 })();
